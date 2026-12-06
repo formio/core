@@ -1,11 +1,9 @@
-import fetchPonyfill from 'fetch-ponyfill';
 import { fastCloneDeep } from '../utils/fastCloneDeep';
 import { get, defaults, isBoolean, isNil, isObject, intersection } from 'lodash';
 import { eachComponent } from 'utils/formUtil';
 import { jwtDecode } from 'utils/jwtDecode';
 import EventEmitter from 'eventemitter3';
 import cookies from 'browser-cookies';
-const { fetch, Headers } = fetchPonyfill();
 import Plugins from './Plugins';
 import { attachResourceToDom } from 'utils';
 import { ResourceToDomOptions } from 'types';
@@ -117,12 +115,12 @@ export class Formio {
   public static libraries: any = {};
 
   /**
-   * A direct interface to the Form.io fetch polyfill.
+   * A direct interface to the global fetch. Wrapped so it is not called with `Formio` as `this`.
    */
-  public static fetch: any = fetch;
+  public static fetch: any = (input: any, init?: any) => fetch(input, init);
 
   /**
-   * A direct interface to the Form.io fetch Headers polyfill.
+   * A direct interface to the global fetch Headers.
    */
   public static Headers: any = Headers;
 
@@ -1581,7 +1579,7 @@ export class Formio {
       headers.set('x-jwt-token', token);
     }
 
-    // The fetch-ponyfill can't handle a proper Headers class anymore. Change it back to an object.
+    // Pass the headers on as a plain object.
     const headerObj: any = {};
     headers.forEach(function (value: any, name: string) {
       headerObj[name] = value;
